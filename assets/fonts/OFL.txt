@@ -1,4 +1,9 @@
-Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)
+Copyright 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch)
+Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
+Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+
+The files here are cut down to Latin letters, at one weight each, with lining figures. In
+AlegreyaSans-SmallCaps.woff2 the letters are the small capitals of the bold weight.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

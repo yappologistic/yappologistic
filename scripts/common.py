@@ -1,9 +1,7 @@
 """Shared pieces for the profile SVGs.
 
-The look follows the CUI docs site: neutral greys, Geist at weight 500 with
-tight tracking, words that blur in, pill controls, quiet bordered surfaces and
-a dithered image behind the hero. The only colour comes from the avatar:
-camellia red and gold, used sparingly.
+The look is that of BloodLust: its frame of dark bronze, its letters and two of its themes.
+A dark page gets Sanguine, a light page gets Daywalker. Blood is only for what is alive.
 """
 from __future__ import annotations
 
@@ -21,46 +19,44 @@ OUT = ROOT / "assets"
 
 THEMES = {
     "dark": {
-        "bg": "#121212", "surface": "#181818", "muted": "#1f1f1f", "bezel": "#1c1c1c",
-        "fg": "#f2f2f2", "text2": "#b4b4b4", "text3": "#8c8c8c",
-        "border": "#2b2b2b", "subtle": "#222222", "strong": "#676767",
-        "red": "#e0525b", "gold": "#e8c46a",
-        "dots": ["#f2f2f2", "#b4b4b4", "#7a7a7a", "#4a4a4a"],
-        "dot_red": ["#e0525b", "#9c2b34"], "dot_gold": "#e8c46a",
+        "stone": "ground-marble", "marble": ("#040405", "#363638"),
+        "slab": "#131214",
+        "title": "#f6e8d6", "ink": "#efded0", "soft": "#b8a998", "faint": "#93867a",
+        "hair": "#2b231f", "line": "#574a3f", "blood": "#d41a16", "glass": ("#17100f", "#050304"), "halo": .42,
     },
     "light": {
-        "bg": "#ffffff", "surface": "#ffffff", "muted": "#f8f8f8", "bezel": "#f3f3f3",
-        "fg": "#0b0b0b", "text2": "#585858", "text3": "#767676",
-        "border": "#e3e3e3", "subtle": "#f0f0f0", "strong": "#949494",
-        "red": "#c9302d", "gold": "#9f6202",
-        "dots": ["#0b0b0b", "#3d3d3d", "#767676", "#b0b0b0"],
-        "dot_red": ["#c9302d", "#e8858a"], "dot_gold": "#b88a1c",
+        "stone": "ground-parchment", "marble": ("#6e5836", "#f7efde"),
+        "slab": "#f2ead8",
+        "title": "#1b100d", "ink": "#241814", "soft": "#56463d", "faint": "#625146",
+        "hair": "#cdbfa2", "line": "#918069", "blood": "#9e0f1b", "glass": ("#eae0c9", "#c9bb9b"), "halo": .22,
     },
 }
+# What is written on enamel, on iron and on a picture is bone on every page.
+BONE = "#fcf3e2"
 
 FONT_FILES = {
-    "display": "Geist-Medium.woff2",
-    "sans": "Geist-Regular.woff2",
-    "mono": "GeistMono-Regular.woff2",
+    "black": "GrenzeGotisch-Medium.woff2",
+    "serif": "Alegreya-SemiBold.woff2",
+    "sans": "AlegreyaSans-Regular.woff2",
+    "caps": "AlegreyaSans-SmallCaps.woff2",
 }
 
-# CUI: --ease: cubic-bezier(0.22, 1, 0.36, 1)
 EASE = "cubic-bezier(.22,1,.36,1)"
 
+# A picture that is shown narrow, as on a phone, shows its `.n` parts in place of its `.w` parts.
 BASE_CSS = f"""
-.d{{font-family:'GDisplay',Geist,Inter,system-ui,sans-serif;font-weight:500;}}
-.s{{font-family:'GSans',Geist,Inter,system-ui,sans-serif;}}
-.m{{font-family:'GMono','Geist Mono',ui-monospace,monospace;}}
+.black{{font-family:'BBlack',serif;}}
+.serif{{font-family:'BSerif',serif;}}
+.sans{{font-family:'BSans',sans-serif;}}
+.caps{{font-family:'BCaps',sans-serif;letter-spacing:.075em;}}
+.n{{display:none;}}
 .rise{{animation:rise 720ms {EASE} both;}}
-@keyframes rise{{0%{{opacity:0;transform:translateY(14px);}}}}
-.word{{animation:word 900ms {EASE} both;}}
-@keyframes word{{0%{{opacity:0;transform:translateY(.32em);filter:blur(10px);}}}}
-.fadein{{animation:fadein 1100ms {EASE} both;}}
-@keyframes fadein{{0%{{opacity:0;}}}}
-.grow{{transform-box:fill-box;transform-origin:left;animation:grow 1200ms {EASE} both;}}
-@keyframes grow{{0%{{transform:scaleX(0);}}}}
-@media (prefers-reduced-motion: reduce){{*{{animation:none!important;}}}}
+@keyframes rise{{0%{{opacity:0;transform:translateY(10px);}}}}
+.flow{{animation:flow 1600ms {EASE} both;}}
+@keyframes flow{{0%{{transform:translateX(var(--dry));}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important;}}}}
 """
+NARROW_CSS = "@media (max-width:560px){.n{display:inline;}.w{display:none;}}"
 
 
 @lru_cache(maxsize=None)
@@ -68,11 +64,11 @@ def _font(key: str) -> TTFont:
     return TTFont(FONTS / FONT_FILES[key])
 
 
-def measure(key: str, text: str, size: float, tracking: float = 0.0) -> float:
+def measure(key: str, text: str, size: float) -> float:
     f = _font(key)
     cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
     w = sum(hmtx[cmap.get(ord(ch), cmap[ord("?")])][0] for ch in text) * size / upm
-    return w + tracking * len(text)
+    return w + (0.075 * size * len(text) if key == "caps" else 0)
 
 
 def wrap(key: str, text: str, size: float, width: float) -> list[str]:
@@ -89,15 +85,13 @@ def wrap(key: str, text: str, size: float, width: float) -> list[str]:
     return lines
 
 
-FAMILY = {"display": "GDisplay", "sans": "GSans", "mono": "GMono"}
+FAMILY = {"black": "BBlack", "serif": "BSerif", "sans": "BSans", "caps": "BCaps"}
 
 
 def font_faces(used: dict[str, str]) -> str:
     """@font-face rules, each font subset to only the characters used."""
     rules = []
     for key, text in used.items():
-        if not text:
-            continue
         opts = subset.Options()
         opts.flavor = "woff2"
         opts.layout_features = ["kern", "liga", "calt"]
@@ -123,21 +117,24 @@ def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+def text(kind: str, words: str, x: float, y: float, size: float, fill: str,
+         anchor: str = "start", delay: float | None = None) -> str:
+    """One line. With a `delay` it rises into its place after that many seconds."""
+    rise = "" if delay is None else f' style="animation-delay:{delay:.2f}s"'
+    names = f"{kind}{'' if delay is None else ' rise'}"
+    # The air after the last small capital would push a line that ends at the right.
+    x += 0.075 * size * {"start": 0, "middle": 0.5, "end": 1}[anchor] if kind == "caps" else 0
+    return (f'<text x="{x:.1f}" y="{y:.1f}" class="{names}"{rise} font-size="{size:g}" '
+            f'text-anchor="{anchor}" fill="{fill}">{esc(words)}</text>')
+
+
+def diamond(x: float, y: float, r: float, fill: str) -> str:
+    return f'<path d="M{x:.1f} {y - r:.1f}l{r} {r}l-{r} {r}l-{r}-{r}z" fill="{fill}"/>'
+
+
 def svg(w: float, h: float, label: str, body: str) -> str:
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}" '
             f'role="img" aria-label="{esc(label)}">\n{body}\n</svg>\n')
-
-
-def words(text: str, x: float, y: float, size: float, fill: str, tracking: float,
-          delay0: float = 0.0, step: float = 0.07, cls: str = "d") -> tuple[str, float]:
-    """Each word as its own <text> so it can blur in on its own, like CUI's hero."""
-    out, cx = [], x
-    space = measure("display", " ", size) * 1.0
-    for i, w in enumerate(text.split(" ")):
-        out.append(f'<text x="{cx:.1f}" y="{y:.1f}" class="{cls} word" style="animation-delay:{delay0 + i * step:.2f}s" '
-                   f'font-size="{size}" letter-spacing="{tracking:.2f}" fill="{fill}">{esc(w)}</text>')
-        cx += measure("display", w, size, tracking) + space
-    return "".join(out), cx
 
 
 def write(name: str, content: str, out: Path = OUT) -> None:

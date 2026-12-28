@@ -25,8 +25,8 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-dark.svg?color_snake=#f2f2f2&color_dots=#1c1c1c,#3a3a3a,#676767,#b4b4b4,#e0525b
-            dist/snake-light.svg?color_snake=#0b0b0b&color_dots=#f3f3f3,#d4d4d4,#949494,#585858,#c9302d
+            dist/snake-dark.svg?color_snake=#efded0&color_dots=#1c1b1d,#430405,#8f0808,#d41a16,#ff6a55
+            dist/snake-light.svg?color_snake=#1b100d&color_dots=#ebe1cb,#e0a596,#c8382f,#9e0f1b,#5c0a12
 
       - uses: actions/setup-python@v5
         with:
